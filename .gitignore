@@ -1,0 +1,27 @@
+# LaTeX build artifacts
+slides/*.aux
+slides/*.fdb_latexmk
+slides/*.fls
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.synctex.gz
+slides/*.toc
+slides/*.vrb
+slides/*.pdf
+!slides/figures/*.pdf
+
+# Compiled experiment binaries
+experiments/exp1_double_error
+experiments/exp2_newton_sqrt
+experiments/exp3_benchmark
+experiments/exp4_precision_table
+
+# Python / uv cache
+experiments/__pycache__/
+experiments/.venv/
+experiments/uv.lock
+
+# Archives
+*.zip
