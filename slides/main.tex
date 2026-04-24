@@ -124,7 +124,7 @@
 \section{Đặt vấn đề}
 %% ============================================================
 
-\begin{frame}[fragile]{Giới hạn của kiểu \texttt{double} trong C++}
+\begin{frame}[fragile,shrink=10]{Giới hạn của kiểu \texttt{double} trong C++}
   \framesubtitle{Tại sao \texttt{double} không đủ cho tính toán khoa học?}
 
   \begin{columns}[T]
@@ -148,7 +148,7 @@
 
     \column{0.45\textwidth}
       \begin{exampleblock}{Ví dụ: sai số tích lũy}
-        \begin{lstlisting}
+        \begin{lstlisting}[basicstyle=\ttfamily\tiny]
 double s = 0.0;
 // Cong 1/3 mot trieu lan
 for(int i = 0; i < 1000000; i++)
@@ -158,18 +158,10 @@ for(int i = 0; i < 1000000; i++)
       \end{exampleblock}
 
       \vspace{2pt}
-      {\scriptsize
-      \begin{tabular}{@{}lc@{}}
-        \toprule
-        \textbf{Kiểu} & \textbf{Sai số} \\
-        \midrule
-        \texttt{float}   & $\sim 497$\rlap{\,*}  \\
-        \texttt{double}  & $\sim 10^{-16}$  \\
-        50 chữ số        & $\sim 10^{-50}$  \\
-        100 chữ số       & $\sim 10^{-100}$ \\
-        \bottomrule
-      \end{tabular}\\[1pt]
-      {\tiny *\,\texttt{float} bão hòa (sai số tuyệt đối)}}
+      \centering
+      \includegraphics[width=\linewidth]{error_accumulation.pdf}\\[2pt]
+      {\tiny \texttt{float} bão hòa, \texttt{double} tích lũy $\sim\!10^{-6}$,
+       \texttt{mpfr\_float\_50} $\sim\!10^{-41}$}
   \end{columns}
 \end{frame}
 
@@ -297,22 +289,20 @@ mp50   c = mp50(b);
   \end{columns}
 \end{frame}
 %% ----
-\begin{frame}[fragile]{Ứng dụng tính toán số}
+\begin{frame}[fragile,shrink=5]{Ứng dụng tính toán số}
   \framesubtitle{Newton--Raphson với độ chính xác tùy ý}
 
   \begin{columns}[T]
     \column{0.55\textwidth}
       \begin{block}{Newton--Raphson -- tìm $\sqrt{N}$}
-        \begin{lstlisting}
+        \begin{lstlisting}[basicstyle=\ttfamily\tiny]
 #include <boost/multiprecision/mpfr.hpp>
 using namespace boost::multiprecision;
-typedef number<mpfr_float_backend<100>>
-        mp100;
+typedef number<mpfr_float_backend<100>> mp100;
 
 mp100 newton_sqrt(mp100 N) {
   mp100 x   = N / 2;
-  mp100 eps = pow(mp100(10),
-                  mp100(-99));
+  mp100 eps = pow(mp100(10), mp100(-95));
   for (int i = 0; i < 200; i++) {
     mp100 xn = (x + N / x) / 2;
     if (abs(xn - x) < eps) break;
@@ -351,7 +341,7 @@ mp100 newton_sqrt(mp100 N) {
     \column{0.40\textwidth}
       \begin{block}{Nhận xét}
         {\small\begin{itemize}
-          \item \textbf{Boost+mpfr} overhead $\approx 95$--$280\%$ so với MPFR thuần (chi phí C++ wrapper)
+          \item \textbf{Boost+mpfr} overhead $\approx 0{,}9$--$15\%$ so với MPFR thuần (chi phí C++ wrapper rất nhỏ)
           \item Overhead giảm đáng kể khi $\geq 200$ bit (tính toán nền chi phối)
           \item \textbf{cpp\_dec\_float} chậm $10$--$25\times$ (decimal $O(n^2)$, không FFT)
         \end{itemize}}
@@ -370,7 +360,7 @@ mp100 newton_sqrt(mp100 N) {
 
 \begin{frame}[fragile]{Phân tích sai số và kiểm soát độ chính xác}
   \framesubtitle{Lý thuyết và thực nghiệm}
-
+  \vspace{-3mm}
   \begin{columns}[T]
     \column{0.50\textwidth}
       \begin{block}{Mô hình sai số làm tròn}
@@ -400,21 +390,21 @@ mp100 newton_sqrt(mp100 N) {
           53   & 16  & $2{,}2\times10^{-16}$ \\
           100  & 30  & $1{,}6\times10^{-30}$ \\
           200  & 60  & $1{,}2\times10^{-60}$ \\
-          332  & 100 & $10^{-100}$            \\
-          500  & 150 & $10^{-150}$            \\
-          1000 & 301 & $10^{-301}$            \\
+          332  & 100 & $2{,}3\times10^{-100}$ \\
+          500  & 151 & $6{,}1\times10^{-151}$ \\
+          1000 & 301 & $1{,}9\times10^{-301}$ \\
           \bottomrule
         \end{tabular}}
       \end{block}
 
       \vspace{0pt}
       \begin{exampleblock}{Kiểm tra trong code}
-        \begin{lstlisting}[numbers=none]
+        \begin{lstlisting}[numbers=none,basicstyle=\ttfamily\tiny]
 mp100 a = sqrt(mp100(2));
-// So bit dang dung:
-int p = a.precision();
-// Chu so tuong duong:
-int d = (int)(p * 0.3010);
+// Chu so thap phan (Digits10):
+int d = a.precision();
+// Bit tuong duong:
+int p = (int)(d / 0.3010);
         \end{lstlisting}
       \end{exampleblock}
   \end{columns}
@@ -437,10 +427,11 @@ eps(double) ~ 2.22e-16
       \end{exampleblock}
 
       \vspace{2pt}
-      \begin{exampleblock}{Exp\,2 -- Newton $\sqrt{2}$, 100 chữ số}
+      \begin{exampleblock}{Exp\,2 -- Newton $\sqrt{2}$ theo precision}
         \begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\tiny]
-iterations: 8
-error < 1e-97
+double : 6 iter, err ~ 2.2e-16 (stuck)
+100-dps: 8 iter, err < 1e-97
+200-dps: 9 iter, err < 1e-195
         \end{lstlisting}
       \end{exampleblock}
 
@@ -448,11 +439,11 @@ error < 1e-97
       \begin{exampleblock}{Exp\,3 -- thời gian 1M \texttt{sqrt(2)} (ms)}
         \begin{lstlisting}[language={},numbers=none,basicstyle=\ttfamily\tiny]
 Bits  GNU MPFR  Boost+mpfr  cpp_dec
-  53       30         114       504
- 100       41         153       816
- 200      114         225      1173
- 500      209         425      3023
-1000      325         865      8091
+  53       30          34       506
+ 100       42          45       835
+ 200      116         120      1176
+ 500      211         213      3084
+1000      328         334      8168
         \end{lstlisting}
       \end{exampleblock}
   \end{columns}
@@ -462,8 +453,8 @@ Bits  GNU MPFR  Boost+mpfr  cpp_dec
 \section{Kết luận}
 %% ============================================================
 
-\begin{frame}{Kết luận và hướng phát triển}
-
+\begin{frame}[shrink=4]{Kết luận và hướng phát triển}
+  \vspace{-3mm}
   \begin{columns}[T]
     \column{0.50\textwidth}
       \begin{block}{Tổng kết}
@@ -472,8 +463,8 @@ Bits  GNU MPFR  Boost+mpfr  cpp_dec
             \alert{độ chính xác tùy ý} với cú pháp
             C++ chuẩn, dễ tích hợp
           \item Overhead so với MPFR thuần:
-            \alert{$\sim$95--280\%} tùy độ chính xác;
-            giảm còn \alert{$<\!170\%$} tại $\geq 200$ bit
+            \alert{$\sim$0{,}9--15\%} tùy độ chính xác;
+            giảm còn \alert{$<\!4\%$} tại $\geq 200$ bit
           \item Backend \texttt{mpfr\_float} là lựa
             chọn tối ưu cho số thực
           \item Cho phép phân tích sai số và
@@ -481,10 +472,14 @@ Bits  GNU MPFR  Boost+mpfr  cpp_dec
         \end{itemize}
       \end{block}
 
-      \begin{alertblock}{Khuyến nghị cho đồ án}
-        Dùng \texttt{number<mpfr\_float\_backend<N>>}\\[2pt]
-        Chọn $N \geq (d_{\text{cần}} + 10)\,/\,0{,}3010$\\[1pt]
-        {\scriptsize (thêm 10 chữ số dự phòng sai số tích lũy)}
+      \begin{alertblock}{Khuyến nghị chọn thư viện}
+        \texttt{mpfr\_float\_backend<N>}: $N$ = \textbf{số chữ số thập phân}.\\[2pt]
+        Chọn $N = d_{\text{cần}} + 10$ \quad
+        {\scriptsize\textit{VD:} 50 chữ số $\rightarrow$ \texttt{backend<60>}}\\[2pt]
+        {\scriptsize
+        \texttt{mpfr\_float} -- tốc độ cao (cần link \texttt{libmpfr})\\
+        \texttt{cpp\_dec\_float} -- header-only, ít phụ thuộc\\
+        \texttt{mpfr\_float\_backend<0>} -- runtime precision}
       \end{alertblock}
 
     \column{0.47\textwidth}

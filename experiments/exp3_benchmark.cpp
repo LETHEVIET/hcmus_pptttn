@@ -77,7 +77,9 @@ static double bench_mpfr_raw(int bits) {
 
 // --- Boost mpfr_float ---
 static double bench_boost_mpfr(int bits) {
-    mpfr_float::default_precision(bits);
+    // mpfr_float::default_precision() expects DECIMAL DIGITS, not binary bits.
+    int digits10 = static_cast<int>(bits * 0.30103) + 1;
+    mpfr_float::default_precision(digits10);
     mpfr_float x, input;
 
     for (int i = 0; i < WARMUP_OPS; i++) {

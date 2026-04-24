@@ -19,9 +19,12 @@ experiments/exp3_benchmark
 experiments/exp4_precision_table
 
 # Python / uv cache
+__pycache__/
+.venv/
 experiments/__pycache__/
 experiments/.venv/
 experiments/uv.lock
+uv.lock
 
 # Archives
 *.zip

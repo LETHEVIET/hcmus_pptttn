@@ -5,7 +5,7 @@
 // What it does:
 //   1. Prints the bit → decimal digit conversion table
 //      (formula: d ≈ 0.30103 × p, ε_p = 2^-(p-1))
-//      matching the table on slide 7.
+//      matching the table on slide 8.
 //   2. Demonstrates runtime precision via mpfr_float::default_precision().
 //   3. Demonstrates compile-time precision via mpfr_float_backend<N>.
 //
@@ -31,7 +31,7 @@ int main() {
 
     int bits[] = {53, 100, 200, 332, 500, 1000};
     for (int p : bits) {
-        int    d   = (int)(p * 0.30103);
+        int    d   = static_cast<int>(std::round(p * 0.30103));
         double eps = std::pow(2.0, -(p - 1));
         std::cout << std::setw(8)  << p
                   << std::setw(12) << d
@@ -41,11 +41,12 @@ int main() {
 
     std::cout << "\n=== Runtime precision demo ===\n";
     for (int d : {30, 50, 100, 200}) {
-        mpfr_float::default_precision((int)(d / 0.30103) + 5);
+        // default_precision() takes DECIMAL DIGITS (Digits10), not bits.
+        mpfr_float::default_precision(d + 5);
         mpfr_float x = sqrt(mpfr_float(2));
-        int actual_bits = (int)x.precision();
+        int actual_digits = (int)x.precision();
         std::cout << "Requested " << d << " digits -> "
-                  << actual_bits << " bits -> sqrt(2) = "
+                  << actual_digits << " digits -> sqrt(2) = "
                   << std::setprecision(d) << x << "\n\n";
     }
 
@@ -62,8 +63,8 @@ int main() {
         std::cout << "100-digit sqrt(2):\n  "
                   << std::setprecision(100) << b << "\n\n";
 
-        // compile-time backend: precision fixed at template parameter (in bits ~ digits/0.30103)
-        std::cout << "mp100 precision ~ 100 decimal digits (compile-time, ~333 bits)\n";
+        // compile-time backend: template parameter is decimal digits (Digits10)
+        std::cout << "mp100 precision ~ 100 decimal digits (compile-time)\n";
     }
 
     return 0;

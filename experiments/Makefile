@@ -9,7 +9,7 @@ TARGETS  = exp1_double_error exp2_newton_sqrt exp3_benchmark exp4_precision_tabl
 all: $(TARGETS)
 
 exp1_double_error: exp1_double_error.cpp
-	$(CXX) $(CXXFLAGS) $< -o $@
+	$(CXX) $(CXXFLAGS) $< $(LIBS) -o $@
 
 exp2_newton_sqrt: exp2_newton_sqrt.cpp
 	$(CXX) $(CXXFLAGS) $< $(LIBS) -o $@
@@ -33,8 +33,11 @@ run: all
 
 # Generate slide figures from the CSV files via Python (uv runs a
 # PEP 723 inline-metadata script; dependencies resolved automatically).
-figures plots: results/benchmark.csv results/newton.csv
+figures plots: results/exp1_error.csv results/benchmark.csv results/newton.csv
 	uv run plot.py
+
+results/exp1_error.csv: exp1_double_error
+	./exp1_double_error
 
 results/benchmark.csv: exp3_benchmark
 	./exp3_benchmark
